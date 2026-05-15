@@ -50,4 +50,4 @@ lint: ## Lint code with ruff
 	uv run ruff check .
 
 test: ## Run tests with pytest
-	uv run pytest tests/
+	uv run pytest tests/ -v
