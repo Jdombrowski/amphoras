@@ -1,4 +1,4 @@
-.PHONY: help init sync fernet up down logs reset shell fmt lint test
+.PHONY: help init sync fernet up down logs reset shell fmt lint test fetch-breweries
 
 help: ## Show this help
 	@awk ' \
@@ -40,6 +40,11 @@ logs: ## Tail logs for all services
 
 shell: ## Open a bash shell inside the webserver container
 	docker compose exec airflow-webserver bash
+
+##@ Extractors
+
+fetch-breweries: ## Run a live extraction from Open Brewery DB (first 50 results)
+	uv run python scripts/fetch_breweries.py
 
 ##@ Development
 
