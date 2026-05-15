@@ -8,13 +8,23 @@ x-airflow-common: &airflow-common
     AIRFLOW__CORE__LOAD_EXAMPLES: "false"
     AIRFLOW__API__AUTH_BACKENDS: airflow.api.auth.backend.basic_auth
     AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
-    PYTHONPATH: /opt/airflow/src
+    PYTHONPATH: /opt/airflow
     AMPHORAS_DB_CONN: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${AMPHORAS_DB}
   volumes:
+    # watched by Airflow, so we can edit DAGs and have them reloaded automatically,
     - ./dags:/opt/airflow/dags
-    - ./logs:/opt/airflow/logs
-    - ./plugins:/opt/airflow/plugins
-    - ./src:/opt/airflow/src
+    # makes extractors and quality checks available to Airflow, also allows reloads without rebuilding the image
+    - ./extractors:/opt/airflow/extractors
+    # makes qualiry checks available to Airflow, also allows reloads without rebuilding the image
+    - ./quality:/opt/airflow/quality
+    # makes data available to Airflow, can inspect pipeline outputs without leaving the container, also allows reloads without rebuilding the image
+    - ./data:/opt/airflow/data
+    # keeps installed packages in sync
+    - ./requirements:/opt/airflow/requirements.txt
+    
+    # - ./logs:/opt/airflow/logs
+    # - ./plugins:/opt/airflow/plugins
+    # - ./src:/opt/airflow/src
   user: "${AIRFLOW_UID:-50000}:0"
   depends_on:
     postgres:
